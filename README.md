@@ -6,16 +6,18 @@ Guarda una oferta en un toque, sabe en qué punto está cada proceso y recibe un
 ![CI](https://github.com/alexyoyo06-boop/postula/actions/workflows/ci.yml/badge.svg)
 
 <p align="center">
-  <img src="docs/capturas/inicio.png" alt="Pantalla de inicio" width="780">
+  <img src="docs/capturas/inicio.png" alt="Pantalla de inicio" width="800">
 </p>
 
 <p align="center">
-  <img src="docs/capturas/detalle.png" alt="Detalle de una candidatura" width="390">
-  <img src="docs/capturas/datos.png" alt="Estadísticas" width="390">
+  <img src="docs/capturas/detalle.png" alt="Detalle de una candidatura" width="395">
+  <img src="docs/capturas/datos.png" alt="Estadísticas" width="395">
 </p>
 
 <p align="center">
-  <img src="docs/capturas/movil.png" alt="Versión móvil" width="260">
+  <img src="docs/capturas/movil.png" alt="Inicio en el móvil" width="200">
+  <img src="docs/capturas/movil-detalle.png" alt="Detalle en el móvil" width="200">
+  <img src="docs/capturas/login-movil.png" alt="Entrada en el móvil" width="200">
 </p>
 
 ## Qué hace
