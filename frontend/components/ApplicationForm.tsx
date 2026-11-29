@@ -107,8 +107,8 @@ export function ApplicationForm({ initial = {}, submitLabel, askInitialStatus, o
             value={sent}
             onChange={setSent}
             options={[
-              { value: "yes", label: "✅ Sí, enviada" },
-              { value: "no", label: "🔖 La guardo" },
+              { value: "yes", label: "Sí, enviada" },
+              { value: "no", label: "La guardo para luego" },
             ]}
           />
         </Field>

@@ -15,7 +15,7 @@ export default function StatsPage() {
     return (
       <div className="mx-auto max-w-4xl">
         <PageTitle>Tus datos</PageTitle>
-        <div className="card mt-6 h-72 animate-pulse" />
+        <div className="mt-6 h-72 animate-pulse rounded-2xl bg-surface-2" />
       </div>
     );
   }
@@ -24,7 +24,7 @@ export default function StatsPage() {
     return (
       <div className="mx-auto max-w-4xl">
         <PageTitle>Tus datos</PageTitle>
-        <Empty emoji="📊" title="Aún no hay datos">
+        <Empty title="Aún no hay datos">
           <p>Cuando envíes tus primeras candidaturas verás aquí tu tasa de respuesta y qué portal te funciona mejor.</p>
         </Empty>
       </div>
@@ -39,10 +39,10 @@ export default function StatsPage() {
       <PageTitle
         subtitle={
           <>
-            Te han contestado <strong className="text-text">{responded} de {s.applied}</strong> empresas
+            Te han contestado <strong>{responded} de {s.applied}</strong> empresas
             {best && (
               <>
-                {" "}· donde mejor te va es <strong className="text-primary">{best.source}</strong>
+                {" "}· donde mejor te va es <strong style={{ color: "var(--ink-accent)" }}>{best.source}</strong>
               </>
             )}
             .
@@ -53,16 +53,15 @@ export default function StatsPage() {
       </PageTitle>
 
       {/* ---------- cifras ---------- */}
-      <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Figure s="APPLIED" value={Math.round(s.responseRate * 100)} suffix="%" label="Te contestan" emoji="💬" i={0} />
-        <Figure s="INTERVIEW" value={Math.round(s.interviewRate * 100)} suffix="%" label="Llegan a entrevista" emoji="🗣️" i={1} />
-        <Figure s="OFFER" value={s.byStatus.OFFER + s.byStatus.ACCEPTED} label="Ofertas" emoji="🎉" i={2} />
+      <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+        <Figure s="APPLIED" value={Math.round(s.responseRate * 100)} suffix="%" label="Te contestan" i={0} />
+        <Figure s="INTERVIEW" value={Math.round(s.interviewRate * 100)} suffix="%" label="Llegan a entrevista" i={1} />
+        <Figure s="OFFER" value={s.byStatus.OFFER + s.byStatus.ACCEPTED} label="Ofertas" i={2} />
         <Figure
           s="TECHNICAL_TEST"
           value={s.avgDaysToFirstResponse === null ? null : Math.round(s.avgDaysToFirstResponse)}
           suffix=" días"
           label="Tardan en contestar"
-          emoji="⏱️"
           i={3}
         />
       </div>
@@ -126,14 +125,12 @@ function Figure({
   value,
   suffix = "",
   label,
-  emoji,
   i,
 }: {
   s: Status;
   value: number | null;
   suffix?: string;
   label: string;
-  emoji: string;
   i: number;
 }) {
   return (
@@ -142,15 +139,14 @@ function Figure({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: i * 0.07, type: "spring", stiffness: 260, damping: 22 }}
-      className="rounded-[1.6rem] p-5"
-      style={{ background: "var(--cb)", color: "var(--c)" }}
+      className="border-t-[3px] pt-3"
+      style={{ borderColor: "var(--c)" }}
     >
-      <span className="text-2xl">{emoji}</span>
-      <p className="font-display mt-2 text-4xl leading-none font-extrabold tabular md:text-5xl">
+      <p className="eyebrow">{label}</p>
+      <p className="cond mt-3 text-7xl tabular md:text-8xl" style={{ color: "var(--c)" }}>
         {value === null ? "—" : <CountUp to={value} />}
-        {value !== null && <span className="text-2xl">{suffix}</span>}
+        {value !== null && <span className="text-4xl md:text-5xl">{suffix}</span>}
       </p>
-      <p className="mt-2 font-bold">{label}</p>
     </motion.div>
   );
 }

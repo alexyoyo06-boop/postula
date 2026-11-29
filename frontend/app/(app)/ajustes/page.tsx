@@ -28,7 +28,7 @@ function summaryText(s: ImportSummary) {
   if (s.created) parts.push(`${s.created} nuevas`);
   if (s.updated) parts.push(`${s.updated} actualizadas`);
   if (s.unchanged) parts.push(`${s.unchanged} sin cambios`);
-  return parts.length ? `✅ ${parts.join(" · ")}` : "✅ No había nada nuevo";
+  return parts.length ? `${parts.join(" · ")}` : "No había nada nuevo";
 }
 
 export default function SettingsPage() {
@@ -47,7 +47,7 @@ export default function SettingsPage() {
 
       {me && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card mt-6 flex items-center gap-4 p-5">
-          <span className="font-display grid size-14 place-items-center rounded-full bg-primary text-2xl font-extrabold text-primary-ink">
+          <span className="cond grid size-14 place-items-center rounded-2xl bg-text text-3xl text-bg">
             {me.name.charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1">
@@ -64,7 +64,6 @@ export default function SettingsPage() {
       <div className="grid gap-4">
         <BookmarkletCard />
         <ActionCard
-          emoji="📱"
           color="var(--st-applied-bg)"
           title="Desde el móvil"
           text={
@@ -86,7 +85,6 @@ export default function SettingsPage() {
       <div className="grid gap-4">
         <CsvCard />
         <ActionCard
-          emoji="📅"
           title="Recordatorios en tu calendario"
           text="Descarga tus avisos de seguimiento y ábrelos con Google Calendar, Outlook o el calendario del móvil."
         >
@@ -100,29 +98,24 @@ export default function SettingsPage() {
 }
 
 function ActionCard({
-  emoji,
   title,
   text,
-  color,
   children,
 }: {
-  emoji: string;
   title: string;
   text: React.ReactNode;
   color?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card p-5 md:p-6">
-      <div className="flex items-start gap-4">
-        <span
-          className="grid size-12 shrink-0 place-items-center rounded-2xl text-2xl"
-          style={{ background: color ?? "var(--surface-2)" }}
-        >
-          {emoji}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display text-xl font-bold">{title}</h3>
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="border-t-[3px] border-text pt-4 pb-2"
+    >
+      <div>
+        <div className="min-w-0">
+          <h3 className="cond text-3xl">{title}</h3>
           <div className="mt-1 text-text-2">{text}</div>
         </div>
       </div>
@@ -171,7 +164,6 @@ function InfoJobsCard() {
 
   return (
     <ActionCard
-      emoji="🟦"
       color="#dcecf7"
       title="InfoJobs"
       text={
@@ -196,7 +188,7 @@ function InfoJobsCard() {
       {st?.connected ? (
         <>
           <motion.button whileTap={{ scale: 0.95 }} onClick={sync} disabled={busy !== null} className="btn btn-primary btn-sm">
-            {busy === "sync" ? "Sincronizando…" : "🔄 Sincronizar ahora"}
+            {busy === "sync" ? "Sincronizando…" : "Sincronizar ahora"}
           </motion.button>
           <button onClick={disconnect} disabled={busy !== null} className="btn btn-soft btn-sm">
             Desconectar
@@ -244,7 +236,6 @@ function LinkedInCard() {
 
   return (
     <ActionCard
-      emoji="🔗"
       color="#dbe8f8"
       title="LinkedIn"
       text={
@@ -262,7 +253,7 @@ function LinkedInCard() {
         onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
       />
       <motion.button whileTap={{ scale: 0.95 }} onClick={() => input.current?.click()} disabled={busy} className="btn btn-primary btn-sm">
-        {busy ? "Importando…" : "📤 Subir archivo de LinkedIn"}
+        {busy ? "Importando…" : "Subir archivo de LinkedIn"}
       </motion.button>
       <button onClick={() => setOpen((o) => !o)} className="btn btn-soft btn-sm">
         {open ? "Ocultar pasos" : "¿Cómo lo consigo?"}
@@ -311,7 +302,7 @@ function CsvCard() {
       const form = new FormData();
       form.append("file", file);
       const res = await api<{ imported: number; errors: string[] }>("applications/import", { method: "POST", body: form });
-      setMsg(`✅ ${res.imported} importadas`);
+      setMsg(`${res.imported} importadas`);
       setErrors(res.errors);
       refreshAll();
     } catch (err) {
@@ -324,17 +315,16 @@ function CsvCard() {
 
   return (
     <ActionCard
-      emoji="📗"
       color="#d9f5e8"
       title="Excel"
       text="Descarga todo en un archivo que abre Excel o Google Sheets, o importa tu Excel antiguo (columnas: empresa, puesto, estado, fecha_envio…)."
     >
       <a href="/api/b/applications/export.csv" className="btn btn-soft btn-sm">
-        ⬇️ Descargar
+        Descargar
       </a>
       <input ref={input} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
       <button onClick={() => input.current?.click()} disabled={busy} className="btn btn-soft btn-sm">
-        {busy ? "Importando…" : "⬆️ Importar CSV"}
+        {busy ? "Importando…" : "Importar CSV"}
       </button>
       {msg && <span className="font-semibold">{msg}</span>}
       {errors.length > 0 && (

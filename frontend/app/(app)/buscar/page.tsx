@@ -65,13 +65,13 @@ export default function SearchPage() {
             className={`pill ${p.configured ? "bg-surface" : "opacity-60"}`}
           >
             <SourceTag name={p.name} />
-            <span className="text-xs">{p.configured ? "✓ conectado" : "sin conectar"}</span>
+            <span className="text-xs">{p.configured ? "conectado" : "sin conectar"}</span>
           </span>
         ))}
       </div>
 
       {noneConfigured ? (
-        <Empty emoji="🔌" title="Conecta un portal para buscar">
+        <Empty title="Conecta un portal para buscar">
           <p>
             El buscador usa las APIs oficiales de <strong>InfoJobs</strong> y <strong>Adzuna</strong>. Las dos son
             gratuitas: se pide una clave y se pone en el servidor (<code>INFOJOBS_CLIENT_ID</code>,{" "}
@@ -84,7 +84,7 @@ export default function SearchPage() {
             <IconSearch className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" width={20} height={20} />
             <input name="q" required maxLength={100} placeholder="React, Java junior, helpdesk…" className="field rounded-full pl-12" />
           </label>
-          <input name="where" maxLength={100} placeholder="📍 Barcelona" className="field rounded-full" />
+          <input name="where" maxLength={100} placeholder="Ciudad, p. ej. Barcelona" className="field rounded-full" />
           <button className="btn btn-primary" disabled={busy}>
             {busy ? "Buscando…" : "Buscar"}
           </button>
@@ -112,7 +112,7 @@ export default function SearchPage() {
           </div>
 
           {jobs.length === 0 ? (
-            <Empty emoji="🔍" title="Sin resultados">
+            <Empty title="Sin resultados">
               <p>Prueba con otras palabras o sin ciudad.</p>
             </Empty>
           ) : (

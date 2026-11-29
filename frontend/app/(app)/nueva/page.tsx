@@ -65,7 +65,7 @@ export default function NewApplicationPage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.08 }}
-        className="mt-7 rounded-[1.75rem] bg-primary-soft p-5 md:p-6"
+        className="rounded-2xl border-2 border-text p-5 md:p-6"
       >
         <form
           onSubmit={(e) => {
@@ -96,7 +96,7 @@ export default function NewApplicationPage() {
             />
           </label>
           <motion.button whileTap={{ scale: 0.95 }} className="btn btn-primary shrink-0" disabled={reading || !looksLikeUrl(link)}>
-            {reading ? "Leyendo…" : "✨ Leer"}
+            {reading ? "Leyendo…" : "Leer oferta"}
           </motion.button>
         </form>
         <p className="mt-2.5 px-2 text-sm text-text-2">InfoJobs, LinkedIn, Indeed, Tecnoempleo o la web de la empresa.</p>
@@ -105,10 +105,17 @@ export default function NewApplicationPage() {
 
       <AnimatePresence mode="wait">
         {reading && (
-          <motion.div key="reading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="card mt-6 grid place-items-center p-10">
-            <motion.div className="text-5xl" animate={{ rotate: [0, 15, -15, 0] }} transition={{ repeat: Infinity, duration: 1 }}>
-              🔎
-            </motion.div>
+          <motion.div key="reading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-6 grid place-items-center rounded-2xl bg-surface-2 p-10">
+            <div className="flex gap-1.5" aria-hidden>
+              {[0, 1, 2, 3].map((i) => (
+                <motion.span
+                  key={i}
+                  className="h-2 w-10 rounded-full bg-primary"
+                  animate={{ opacity: [0.2, 1, 0.2] }}
+                  transition={{ repeat: Infinity, duration: 1.2, delay: i * 0.15 }}
+                />
+              ))}
+            </div>
             <p className="mt-3 font-bold">Leyendo la oferta…</p>
           </motion.div>
         )}
@@ -134,7 +141,7 @@ export default function NewApplicationPage() {
         !reading && (
           <div className="mt-8 text-center">
             <button onClick={() => setManual(true)} className="btn btn-soft">
-              ✍️ No tengo enlace, la escribo a mano
+              No tengo enlace, la escribo a mano
             </button>
           </div>
         )

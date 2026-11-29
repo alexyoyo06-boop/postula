@@ -39,15 +39,13 @@ export default function InfoJobsCallback() {
         {state.kind === "loading" && (
           <>
             <motion.div className="text-6xl" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}>
-              🔄
             </motion.div>
-            <p className="font-display mt-4 text-2xl font-bold">Trayendo tus candidaturas de InfoJobs…</p>
+            <p className="cond mt-2 text-4xl">Trayendo tus candidaturas de InfoJobs…</p>
           </>
         )}
         {state.kind === "ok" && (
           <>
-            <div className="text-6xl">🎉</div>
-            <p className="font-display mt-4 text-2xl font-bold">¡InfoJobs conectado!</p>
+                        <p className="cond mt-2 text-4xl">¡InfoJobs conectado!</p>
             <p className="mt-2 text-text-2">
               {state.created} candidaturas nuevas{state.updated ? ` y ${state.updated} actualizadas` : ""}.
             </p>
@@ -58,8 +56,7 @@ export default function InfoJobsCallback() {
         )}
         {state.kind === "error" && (
           <>
-            <div className="text-6xl">😕</div>
-            <p className="font-display mt-4 text-2xl font-bold">No se ha podido conectar</p>
+                        <p className="cond mt-2 text-4xl">No se ha podido conectar</p>
             <p className="mt-2 text-text-2">{state.message}</p>
             <Link href="/ajustes" className="btn btn-soft mt-6 w-full">
               Volver a Ajustes

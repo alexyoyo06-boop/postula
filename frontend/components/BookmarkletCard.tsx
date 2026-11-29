@@ -25,9 +25,8 @@ export function BookmarkletCard() {
   return (
     <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card p-5 md:p-6">
       <div className="flex items-start gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-2xl">⚡</span>
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display text-xl font-bold">Botón «Guardar en Postula»</h3>
+                <div className="min-w-0 flex-1">
+          <h3 className="cond text-3xl">Botón «Guardar en Postula»</h3>
           <p className="mt-1 text-text-2">
             Para el ordenador. Estás viendo una oferta en cualquier web, lo pulsas y queda guardada. Funciona incluso en
             LinkedIn.
@@ -35,7 +34,7 @@ export function BookmarkletCard() {
         </div>
       </div>
 
-      <div className="mt-5 flex flex-col items-center gap-2 rounded-[1.4rem] border-2 border-dashed border-line p-5 text-center">
+      <div className="mt-5 flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line p-5 text-center">
         <motion.a
           ref={link}
           draggable
@@ -47,7 +46,7 @@ export function BookmarkletCard() {
           transition={{ repeat: Infinity, duration: 2.2, ease: "easeInOut" }}
           className="btn btn-primary cursor-grab active:cursor-grabbing"
         >
-          ⚡ Guardar en Postula
+          Guardar en Postula
         </motion.a>
         <p className="text-sm font-semibold text-muted">Arrástralo a tu barra de marcadores ↑</p>
       </div>

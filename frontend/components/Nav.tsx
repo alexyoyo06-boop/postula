@@ -19,9 +19,8 @@ function isActive(pathname: string, href: string) {
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`font-display inline-flex items-center gap-2 font-extrabold ${className}`}>
-      <span className="grid size-9 place-items-center rounded-xl bg-primary text-lg text-primary-ink">P</span>
-      Postula
+    <span className={`cond inline-flex items-baseline ${className}`}>
+      Postula<span style={{ color: "var(--ink-accent)" }}>.</span>
     </span>
   );
 }
@@ -34,12 +33,12 @@ export function Nav() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 hidden border-b border-line bg-bg/80 backdrop-blur-xl md:block">
+      <header className="band sticky top-0 z-30 hidden md:block">
         <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-6">
           <Link href="/">
-            <Logo className="text-2xl" />
+            <Logo className="text-[1.75rem]" />
           </Link>
-          <nav className="flex items-center gap-1 rounded-full bg-surface-2 p-1">
+          <nav className="flex items-center gap-1">
             {items
               .filter((i) => !i.primary)
               .map(({ href, label, Icon }) => {
@@ -49,13 +48,13 @@ export function Nav() {
                     key={href}
                     href={href}
                     className={`relative flex items-center gap-2 rounded-full px-4 py-2.5 text-[0.95rem] font-bold transition-colors ${
-                      active ? "text-text" : "text-text-2 hover:text-text"
+                      active ? "text-white" : "text-white/55 hover:text-white"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="nav-desktop"
-                        className="absolute inset-0 rounded-full bg-surface shadow-[var(--shadow-sm)]"
+                        className="absolute inset-0 rounded-full bg-white/12"
                         transition={{ type: "spring", stiffness: 400, damping: 32 }}
                       />
                     )}
@@ -72,7 +71,7 @@ export function Nav() {
       </header>
 
       <nav
-        className="safe-bottom fixed inset-x-3 bottom-3 z-30 rounded-[2rem] border border-line bg-surface/90 shadow-[var(--shadow-lg)] backdrop-blur-xl md:hidden"
+        className="band safe-bottom fixed inset-x-3 bottom-3 z-30 rounded-[2rem] shadow-[var(--shadow-lg)] md:hidden"
         aria-label="Navegación principal"
       >
         <ul className="grid grid-cols-5 px-1 pt-1">
@@ -84,7 +83,7 @@ export function Nav() {
                   <Link href={href} aria-label={label} className="-mt-6">
                     <motion.span
                       whileTap={{ scale: 0.88, rotate: 90 }}
-                      className="grid size-16 place-items-center rounded-full bg-primary text-primary-ink shadow-[0_12px_24px_-8px_var(--primary)] ring-[5px] ring-bg"
+                      className="grid size-16 place-items-center rounded-full bg-primary text-primary-ink ring-[5px] ring-bg"
                     >
                       <Icon width={30} height={30} strokeWidth={2.4} />
                     </motion.span>
@@ -93,13 +92,13 @@ export function Nav() {
                   <Link
                     href={href}
                     className={`relative flex w-full flex-col items-center gap-1 py-2 text-[0.72rem] font-bold ${
-                      active ? "text-primary" : "text-muted"
+                      active ? "text-white" : "text-white/50"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="nav-mobile"
-                        className="absolute inset-x-2 inset-y-0.5 rounded-2xl bg-primary-soft"
+                        className="absolute inset-x-2 inset-y-0.5 rounded-2xl bg-white/12"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
                       />
                     )}

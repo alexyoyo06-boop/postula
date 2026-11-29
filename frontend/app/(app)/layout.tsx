@@ -9,7 +9,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Nav />
       </Suspense>
       <main className="mx-auto max-w-6xl px-4 pb-36 md:px-6 md:pb-16">
-        <Suspense fallback={<div className="card mt-10 h-72 animate-pulse" />}>{children}</Suspense>
+        <Suspense fallback={<div className="band mx-[calc(50%-50vw)] h-64 animate-pulse" />}>{children}</Suspense>
       </main>
     </>
   );

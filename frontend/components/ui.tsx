@@ -7,10 +7,43 @@ import type { Status } from "@/lib/types";
 
 export function StatusPill({ status, big = false }: { status: Status; big?: boolean }) {
   return (
-    <span data-s={status} className={`pill ${big ? "px-4 py-2 text-base" : ""}`}>
-      <span className="pill-dot" />
+    <span data-s={status} className={`pill eyebrow ${big ? "px-4 py-2 !text-sm" : ""}`}>
       {STATUS_LABEL[status]}
     </span>
+  );
+}
+
+/** Las 4 fases del proceso, en orden. */
+export const STEPS: Status[] = ["APPLIED", "INTERVIEW", "TECHNICAL_TEST", "OFFER"];
+
+function stepIndex(s: Status): number {
+  if (s === "ACCEPTED") return 4;
+  if (s === "SAVED" || s === "REJECTED" || s === "WITHDRAWN") return 0;
+  return STEPS.indexOf(s) + 1;
+}
+
+/** Barra de progreso de 4 tramos con el nombre de la fase debajo. */
+export function Steps({ status, label = true, onDark = false }: { status: Status; label?: boolean; onDark?: boolean }) {
+  const n = stepIndex(status);
+  return (
+    <div data-s={status}>
+      <div className="flex gap-1.5" aria-hidden>
+        {STEPS.map((_, i) => (
+          <motion.span
+            key={i}
+            className="h-2 flex-1 rounded-full"
+            initial={false}
+            animate={{ background: i < n ? "var(--c)" : onDark ? "rgba(255,255,255,0.14)" : "var(--surface-2)" }}
+            transition={{ duration: 0.35, delay: i * 0.05 }}
+          />
+        ))}
+      </div>
+      {label && (
+        <p className="eyebrow mt-2" style={{ color: "var(--c)" }}>
+          {STATUS_LABEL[status]}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -23,27 +56,23 @@ export function SourceTag({ name, className = "" }: { name: string | null; class
   );
 }
 
-const AVATAR_COLORS = [
-  ["#ffe1d6", "#c2410c"],
-  ["#dbe7ff", "#1d4ed8"],
-  ["#d9f5e8", "#047857"],
-  ["#efe4ff", "#6d28d9"],
-  ["#ffefc2", "#a16207"],
-  ["#ffe0ec", "#be185d"],
-  ["#d6f3f7", "#0e7490"],
-];
-
-/** Cuadradito con la inicial de la empresa; el color sale del nombre, así siempre es el mismo. */
-export function CompanyAvatar({ name, size = 48 }: { name: string; size?: number }) {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const [bg, fg] = AVATAR_COLORS[h % AVATAR_COLORS.length];
+/** Cuadrado con la inicial de la empresa, del color de la fase en la que está. */
+export function CompanyAvatar({ name, size = 48, status }: { name: string; size?: number; status?: Status }) {
   const letter = name.replace(/[^\p{L}\p{N}]/gu, "").charAt(0).toUpperCase() || "?";
   return (
     <span
       aria-hidden
-      className="font-display grid shrink-0 place-items-center rounded-2xl font-extrabold"
-      style={{ width: size, height: size, background: bg, color: fg, fontSize: size * 0.45 }}
+      data-s={status}
+      className="cond grid shrink-0 place-items-center"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.27,
+        background: status ? "var(--c)" : "var(--ink)",
+        color: status ? "var(--bg)" : "var(--ink-text)",
+        fontSize: size * 0.5,
+        lineHeight: 1,
+      }}
     >
       {letter}
     </span>
@@ -56,10 +85,12 @@ export function PageTitle({ children, subtitle }: { children: ReactNode; subtitl
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
-      className="pt-8 md:pt-12"
+      className="band mx-[calc(50%-50vw)] mb-8 px-[calc(50vw-50%)] pt-9 pb-10 md:pt-12 md:pb-12"
     >
-      <h1 className="font-display text-[2.4rem] leading-[1.05] font-extrabold md:text-6xl">{children}</h1>
-      {subtitle && <p className="mt-2 text-lg text-text-2">{subtitle}</p>}
+      <div>
+        <h1 className="cond text-[3.4rem] md:text-[5.6rem]">{children}</h1>
+        {subtitle && <p className="mt-3 max-w-2xl text-lg text-white/65 [&_strong]:text-white">{subtitle}</p>}
+      </div>
     </motion.header>
   );
 }
@@ -67,34 +98,23 @@ export function PageTitle({ children, subtitle }: { children: ReactNode; subtitl
 export function SectionTitle({ children, count, right }: { children: ReactNode; count?: number; right?: ReactNode }) {
   return (
     <div className="mt-10 mb-4 flex items-center justify-between gap-3">
-      <h2 className="font-display flex items-center gap-2.5 text-2xl font-bold">
+      <h2 className="cond flex items-baseline gap-2.5 text-3xl md:text-4xl">
         {children}
-        {count !== undefined && (
-          <span className="grid h-7 min-w-7 place-items-center rounded-full bg-surface-2 px-2 text-sm font-bold text-text-2">
-            {count}
-          </span>
-        )}
+        {count !== undefined && <span className="text-muted">{count}</span>}
       </h2>
       {right}
     </div>
   );
 }
 
-export function Empty({ emoji, title, children }: { emoji: string; title: string; children?: ReactNode }) {
+export function Empty({ title, children }: { emoji?: string; title: string; children?: ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="card mt-6 px-6 py-12 text-center"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mt-6 rounded-2xl border border-dashed border-line px-6 py-14 text-center"
     >
-      <motion.div
-        className="text-6xl"
-        animate={{ rotate: [0, -8, 8, 0] }}
-        transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 2.5 }}
-      >
-        {emoji}
-      </motion.div>
-      <p className="font-display mt-4 text-2xl font-bold">{title}</p>
+      <p className="cond text-4xl">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-text-2">{children}</div>}
     </motion.div>
   );
@@ -102,9 +122,9 @@ export function Empty({ emoji, title, children }: { emoji: string; title: string
 
 export function Skeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3" aria-busy>
+    <div className="mt-6 grid gap-3" aria-busy>
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="card h-44 animate-pulse" />
+        <div key={i} className="h-20 animate-pulse rounded-xl bg-surface-2" />
       ))}
     </div>
   );

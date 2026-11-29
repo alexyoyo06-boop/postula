@@ -1,62 +1,73 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Postula — app clara, grande y con color.
-   Fondo cálido, tarjetas blancas muy redondeadas, un color por estado.
+   Postula — "Banda negra".
+   Blanco y tinta, un solo azul de marca, titulares estrechos en
+   mayúsculas y un color fijo por cada fase del proceso.
    ------------------------------------------------------------------ */
 
 :root {
-  --bg: #f6f3ee;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #efebe4;
-  --text: #17150f;
-  --text-2: #57524a;
-  --muted: #908a7f;
-  --line: #e8e3da;
+  --surface-2: #f2f2f4;
+  --text: #0c0c0d;
+  --text-2: #4a4a50;
+  --muted: #8a8a92;
+  --line: #e7e7ea;
 
-  --primary: #ff5a36;
+  --ink: #0c0c0d;          /* la banda negra */
+  --ink-text: #ffffff;
+  --ink-muted: #3a3a40;
+  --ink-accent: #7c84ff;
+
+  --primary: #2a35ff;
   --primary-ink: #ffffff;
-  --primary-soft: #ffe7e0;
+  --primary-soft: #eef0ff;
 
-  --st-saved: #5f6670;      --st-saved-bg: #eceef1;
-  --st-applied: #2459e0;    --st-applied-bg: #e2eaff;
-  --st-interview: #b36b00;  --st-interview-bg: #ffefc7;
-  --st-test: #7239e6;       --st-test-bg: #eee5ff;
-  --st-offer: #0a8a5c;      --st-offer-bg: #d5f5e6;
-  --st-accepted: #04724b;   --st-accepted-bg: #c5efdb;
-  --st-rejected: #d42f20;   --st-rejected-bg: #fde2df;
-  --st-withdrawn: #6f6a62;  --st-withdrawn-bg: #ecebe8;
+  --st-saved: #8a8a92;      --st-saved-bg: #f2f2f4;
+  --st-applied: #0c0c0d;    --st-applied-bg: #ececef;
+  --st-test: #7a3cff;       --st-test-bg: #f1ebff;
+  --st-interview: #ff7a00;  --st-interview-bg: #fff1e3;
+  --st-offer: #00a86b;      --st-offer-bg: #e3f7ef;
+  --st-accepted: #00875a;   --st-accepted-bg: #dcf3e9;
+  --st-rejected: #e5372a;   --st-rejected-bg: #fde8e6;
+  --st-withdrawn: #a0a0a8;  --st-withdrawn-bg: #f2f2f4;
 
-  --shadow-sm: 0 1px 2px rgba(23, 21, 15, 0.05), 0 2px 8px -2px rgba(23, 21, 15, 0.06);
-  --shadow-lg: 0 2px 4px rgba(23, 21, 15, 0.04), 0 18px 40px -16px rgba(23, 21, 15, 0.22);
+  --shadow-sm: 0 1px 2px rgba(12, 12, 13, 0.04);
+  --shadow-lg: 0 10px 30px -12px rgba(12, 12, 13, 0.18);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111113;
-    --surface: #1c1c20;
-    --surface-2: #26262b;
-    --text: #f4f2ee;
-    --text-2: #c4c0b8;
-    --muted: #8b877f;
-    --line: #2f2f35;
+    --bg: #0c0c0d;
+    --surface: #151518;
+    --surface-2: #1e1e22;
+    --text: #f2f2f4;
+    --text-2: #b8b8c0;
+    --muted: #7c7c85;
+    --line: #26262b;
 
-    --primary: #ff6a48;
+    --ink: #000000;
+    --ink-text: #ffffff;
+    --ink-muted: #34343a;
+    --ink-accent: #8d94ff;
+
+    --primary: #5b64ff;
     --primary-ink: #ffffff;
-    --primary-soft: #3a211b;
+    --primary-soft: #1b1d40;
 
-    --st-saved: #b4bac3;      --st-saved-bg: #2a2d32;
-    --st-applied: #8aa8ff;    --st-applied-bg: #1d2a4d;
-    --st-interview: #ffc85a;  --st-interview-bg: #3d2f12;
-    --st-test: #bea0ff;       --st-test-bg: #2e2349;
-    --st-offer: #4fd8a0;      --st-offer-bg: #133a2b;
-    --st-accepted: #3ccf92;   --st-accepted-bg: #113426;
-    --st-rejected: #ff8574;   --st-rejected-bg: #431f1b;
-    --st-withdrawn: #aaa59c;  --st-withdrawn-bg: #2c2b29;
+    --st-saved: #8a8a92;      --st-saved-bg: #1e1e22;
+    --st-applied: #e8e8ec;    --st-applied-bg: #26262b;
+    --st-test: #a98bff;       --st-test-bg: #251c3d;
+    --st-interview: #ff9a3d;  --st-interview-bg: #35230f;
+    --st-offer: #2fd394;      --st-offer-bg: #0f2e22;
+    --st-accepted: #2fd394;   --st-accepted-bg: #0f2e22;
+    --st-rejected: #ff6b5e;   --st-rejected-bg: #3a1714;
+    --st-withdrawn: #6c6c74;  --st-withdrawn-bg: #1e1e22;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 20px 40px -18px rgba(0, 0, 0, 0.8);
+    --shadow-lg: 0 16px 36px -16px rgba(0, 0, 0, 0.8);
     color-scheme: dark;
   }
 }
@@ -72,11 +83,12 @@
   --color-primary: var(--primary);
   --color-primary-ink: var(--primary-ink);
   --color-primary-soft: var(--primary-soft);
-  --font-sans: var(--font-jakarta);
-  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-archivo);
+  --font-display: var(--font-archivo);
 }
 
 html {
+  overflow-x: clip;
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
   font-size: 17px;
@@ -85,7 +97,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
 }
 
 ::selection {
@@ -94,8 +106,32 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-bricolage), var(--font-jakarta), system-ui, sans-serif;
-  letter-spacing: -0.03em;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* titulares estrechos en mayúsculas: la seña de identidad */
+.cond {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-stretch: 68%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+
+/* etiqueta pequeña en mayúsculas con tracking */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* banda negra de cabecera, a sangre */
+.band {
+  background: var(--ink);
+  color: var(--ink-text);
 }
 
 .tabular {
@@ -116,8 +152,7 @@ body {
   .card {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 1.75rem;
-    box-shadow: var(--shadow-sm);
+    border-radius: 1rem;
   }
 
   .pill {
@@ -163,8 +198,7 @@ body {
   .btn-primary {
     background: var(--primary);
     color: var(--primary-ink);
-    box-shadow: 0 10px 24px -10px var(--primary);
-  }
+      }
 
   .btn-dark {
     background: var(--text);
@@ -174,7 +208,7 @@ body {
   .btn-soft {
     background: var(--surface);
     color: var(--text);
-    border: 1.5px solid var(--line);
+    border: 1px solid var(--line);
   }
 
   .btn-soft:hover {
@@ -192,7 +226,7 @@ body {
     min-height: 3.25rem;
     background: var(--surface);
     border: 1.5px solid var(--line);
-    border-radius: 1.1rem;
+    border-radius: 0.9rem;
     padding: 0.75rem 1rem;
     font-size: 1rem;
     color: var(--text);

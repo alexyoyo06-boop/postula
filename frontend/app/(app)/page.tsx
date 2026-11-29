@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { AdCard } from "@/components/AdCard";
-import { IconBell, IconSearch } from "@/components/icons";
+import { IconSearch } from "@/components/icons";
 import { Empty, ErrorNote, Skeleton } from "@/components/ui";
 import { fetcher } from "@/lib/api";
-import { ACTIVE_ORDER, CLOSED } from "@/lib/format";
+import { ACTIVE_ORDER, CLOSED, longToday } from "@/lib/format";
 import type { ApplicationSummary, Page, Status, User } from "@/lib/types";
 
 type Tab = "active" | "interviews" | "closed" | "followups";
@@ -30,6 +30,8 @@ const inTab = (a: ApplicationSummary, tab: Tab) => {
       return a.needsFollowUp;
   }
 };
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export default function HomePage() {
   const { data, error, isLoading } = useSWR<Page<ApplicationSummary>>("applications?size=500", fetcher);
@@ -54,90 +56,89 @@ export default function HomePage() {
   const count = (t: Tab) => all.filter((a) => inTab(a, t)).length;
 
   return (
-    <div className="mx-auto max-w-4xl">
-      {/* ---------- saludo ---------- */}
-      <header className="pt-8 md:pt-12">
-        <motion.h1
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="font-display text-[2.6rem] leading-[1.05] font-extrabold md:text-6xl"
-        >
-          Hola{me ? `, ${me.name}` : ""}{" "}
-          <motion.span
-            className="inline-block origin-[70%_70%]"
-            animate={{ rotate: [0, 18, -8, 18, 0] }}
-            transition={{ duration: 1.4, delay: 0.4 }}
+    <div>
+      {/* ---------- banda negra: el resumen en grande ---------- */}
+      <section className="band mx-[calc(50%-50vw)] px-4 pt-8 pb-10 md:px-6 md:pt-10 md:pb-12">
+        <div className="mx-auto max-w-6xl">
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="eyebrow text-white/50">
+            {longToday()}
+            {me ? ` · ${me.name}` : ""}
+          </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 200, damping: 24 }}
+            className="cond mt-3 text-[3.4rem] sm:text-7xl md:text-[5.6rem]"
           >
-            👋
-          </motion.span>
-        </motion.h1>
-      </header>
+            {count("active")} en marcha
+            <br />
+            <span style={{ color: "var(--ink-accent)" }}>{plural(count("interviews"), "entrevista", "entrevistas")}</span>{" "}
+            <span className="whitespace-nowrap" style={{ color: "var(--ink-muted)" }}>· {plural(count("closed"), "cerrada", "cerradas")}</span>
+          </motion.h1>
+
+          {followUps > 0 && (
+            <motion.button
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setTab(tab === "followups" ? "active" : "followups")}
+              className="mt-7 inline-flex max-w-full items-center gap-3 rounded-full bg-white/10 py-2 pr-2 pl-5 text-left font-semibold"
+            >
+              <span className="size-2.5 shrink-0 rounded-full" style={{ background: "var(--ink-accent)" }} />
+              <span>{followUps === 1 ? "1 empresa espera tu mensaje" : `${followUps} empresas esperan tu mensaje`}</span>
+              <span className="shrink-0 rounded-full bg-white px-4 py-1.5 text-sm font-bold text-black">
+                {tab === "followups" ? "Ver todas" : "Ver cuáles"}
+              </span>
+            </motion.button>
+          )}
+        </div>
+      </section>
 
       {error && <ErrorNote>No se han podido cargar tus candidaturas: {error.message}</ErrorNote>}
 
-      {/* ---------- pestañas (los recuadros de color) ---------- */}
+      {/* ---------- pestañas + buscar ---------- */}
       {all.length > 0 && (
-        <div className="mt-6 grid grid-cols-3 gap-3">
-          <Tile label="En marcha" value={count("active")} s="APPLIED" active={tab === "active"} onClick={() => setTab("active")} i={0} />
-          <Tile label="Entrevistas" value={count("interviews")} s="INTERVIEW" active={tab === "interviews"} onClick={() => setTab("interviews")} i={1} />
-          <Tile label="Cerradas" value={count("closed")} s="WITHDRAWN" active={tab === "closed"} onClick={() => setTab("closed")} i={2} />
+        <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+            <TabPill label="En marcha" value={count("active")} active={tab === "active"} onClick={() => setTab("active")} />
+            <TabPill label="Entrevistas" value={count("interviews")} active={tab === "interviews"} onClick={() => setTab("interviews")} />
+            <TabPill label="Cerradas" value={count("closed")} active={tab === "closed"} onClick={() => setTab("closed")} />
+            {tab === "followups" && <TabPill label="Por escribir" value={followUps} active onClick={() => setTab("active")} />}
+          </div>
+          <div className="flex gap-2">
+            <label className="relative flex-1 lg:w-72 lg:flex-none">
+              <IconSearch className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" width={19} height={19} />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Buscar empresa o puesto"
+                enterKeyHint="search"
+                className="field min-h-12 rounded-full pl-11"
+                type="search"
+              />
+            </label>
+            <select
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+              aria-label="Filtrar por portal"
+              className="field hidden min-h-12 w-auto cursor-pointer rounded-full font-semibold sm:block"
+            >
+              <option value="">Todos los portales</option>
+              {sources.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       )}
 
-      {/* ---------- aviso de seguimiento: una sola línea ---------- */}
-      {followUps > 0 && (
-        <motion.button
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => setTab(tab === "followups" ? "active" : "followups")}
-          className={`mt-4 flex w-full items-center gap-3 rounded-full px-5 py-3.5 text-left font-bold transition-colors ${
-            tab === "followups" ? "bg-primary text-primary-ink" : "bg-primary-soft text-primary"
-          }`}
-        >
-          <IconBell width={20} height={20} strokeWidth={2.4} />
-          <span className="flex-1">
-            {followUps === 1 ? "1 empresa espera tu mensaje" : `${followUps} empresas esperan tu mensaje`}
-          </span>
-          <span className="text-sm">{tab === "followups" ? "Ver todas" : "Ver"}</span>
-        </motion.button>
-      )}
-
-      {/* ---------- buscar + portal ---------- */}
-      {all.length > 0 && (
-        <div className="mt-6 flex gap-2">
-          <label className="relative flex-1">
-            <IconSearch className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" width={20} height={20} />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar"
-              enterKeyHint="search"
-              className="field rounded-full pl-12"
-              type="search"
-            />
-          </label>
-          <select
-            value={source}
-            onChange={(e) => setSource(e.target.value)}
-            aria-label="Filtrar por portal"
-            className="field w-auto max-w-[45%] cursor-pointer rounded-full font-semibold"
-          >
-            <option value="">Todos los portales</option>
-            {sources.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {isLoading && <Skeleton rows={4} />}
+      {isLoading && <Skeleton rows={5} />}
 
       {!isLoading && all.length === 0 && (
-        <Empty emoji="📭" title="Aún no tienes candidaturas">
+        <Empty title="Aún no tienes candidaturas">
           <p>Pega el enlace de una oferta y Postula la rellena por ti.</p>
           <Link href="/nueva" className="btn btn-primary mt-6">
             Añadir la primera
@@ -146,12 +147,12 @@ export default function HomePage() {
       )}
 
       {!isLoading && all.length > 0 && shown.length === 0 && (
-        <Empty emoji="🔍" title="Nada por aquí">
+        <Empty title="Nada por aquí">
           <p>Ninguna candidatura coincide.</p>
         </Empty>
       )}
 
-      <motion.div layout className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+      <motion.div layout className="mt-4">
         <AnimatePresence mode="popLayout">
           {shown.map((a, i) => (
             <AdCard key={a.id} a={a} index={i} />
@@ -162,39 +163,28 @@ export default function HomePage() {
   );
 }
 
-function Tile({
+function TabPill({
   label,
   value,
-  s,
   active,
   onClick,
-  i,
 }: {
   label: string;
   value: number;
-  s: Status;
   active: boolean;
   onClick: () => void;
-  i: number;
 }) {
   return (
     <motion.button
-      data-s={s}
       onClick={onClick}
       aria-pressed={active}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0, scale: active ? 1 : 0.97 }}
-      transition={{ delay: 0.05 * i, type: "spring", stiffness: 300, damping: 24 }}
-      whileTap={{ scale: 0.94 }}
-      className="rounded-[1.5rem] p-4 text-left transition-shadow"
-      style={{
-        background: "var(--cb)",
-        color: "var(--c)",
-        boxShadow: active ? "0 0 0 3px var(--c)" : "none",
-      }}
+      whileTap={{ scale: 0.95 }}
+      className={`shrink-0 rounded-full border px-5 py-2.5 font-bold transition-colors ${
+        active ? "border-text bg-text text-bg" : "border-line hover:border-text-2"
+      }`}
     >
-      <p className="font-display text-4xl leading-none font-extrabold tabular md:text-5xl">{value}</p>
-      <p className="mt-1.5 text-[0.85rem] font-bold md:text-base">{label}</p>
+      {label}
+      <span className="cond ml-2 text-lg leading-none">{value}</span>
     </motion.button>
   );
 }

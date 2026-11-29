@@ -62,7 +62,7 @@ export function QuickCapture({ draft, onEdit }: { draft: JobDraft; onEdit: () =>
         initial={{ opacity: 0, y: 16, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: "spring", stiffness: 280, damping: 24 }}
-        className="card p-5 shadow-[var(--shadow-lg)] md:p-6"
+        className="rounded-2xl border-2 border-text p-5 md:p-6"
       >
         <div className="flex items-center gap-4">
           <CompanyAvatar name={draft.company ?? "?"} size={56} />
@@ -87,8 +87,7 @@ export function QuickCapture({ draft, onEdit }: { draft: JobDraft; onEdit: () =>
         <AnimatePresence mode="wait">
           {result ? (
             <motion.div key="done" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="mt-5 text-center">
-              <p className="text-5xl">{result.kind === "saved" ? "✅" : "👀"}</p>
-              <p className="font-display mt-2 text-2xl font-bold">
+                            <p className="cond text-4xl">
                 {result.kind === "saved" ? "¡Guardada!" : "Ya la tenías guardada"}
               </p>
               <Link href={`/c/${result.id}`} className="btn btn-dark mt-4 w-full">
@@ -104,10 +103,10 @@ export function QuickCapture({ draft, onEdit }: { draft: JobDraft; onEdit: () =>
                 className="btn btn-primary text-lg"
                 style={{ minHeight: "3.75rem" }}
               >
-                {busy === "APPLIED" ? "Guardando…" : "✅ Ya la he enviado"}
+                {busy === "APPLIED" ? "Guardando…" : "Ya la he enviado"}
               </motion.button>
               <motion.button whileTap={{ scale: 0.96 }} onClick={() => save("SAVED")} disabled={busy !== null} className="btn btn-soft">
-                {busy === "SAVED" ? "Guardando…" : "🔖 Guardar para luego"}
+                {busy === "SAVED" ? "Guardando…" : "Guardar para luego"}
               </motion.button>
               <button onClick={onEdit} className="mt-1 text-sm font-bold text-text-2 underline-offset-4 hover:underline">
                 Cambiar algo antes de guardar
@@ -116,7 +115,7 @@ export function QuickCapture({ draft, onEdit }: { draft: JobDraft; onEdit: () =>
           ) : (
             <motion.div key="incomplete" className="mt-5">
               <p className="rounded-2xl bg-surface-2 px-4 py-3 font-semibold text-text-2">
-                😕 No hemos podido leer todos los datos de esta página. Complétalos tú.
+                No hemos podido leer todos los datos de esta página. Complétalos tú.
               </p>
               <button onClick={onEdit} className="btn btn-primary mt-3 w-full">
                 Completar datos

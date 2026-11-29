@@ -50,28 +50,28 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-6xl items-center gap-10 px-5 py-10 md:grid-cols-2 md:gap-16 md:px-8">
-      {/* ---------- portada ---------- */}
-      <section>
-        <Logo className="text-2xl" />
+    <main className="grid min-h-dvh md:grid-cols-[1.1fr_1fr]">
+      {/* ---------- portada en negro ---------- */}
+      <section className="band flex flex-col justify-center px-5 py-10 md:px-14">
+        <Logo className="text-3xl" />
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 200, damping: 22 }}
-          className="font-display mt-8 text-[2.9rem] leading-[1.02] font-extrabold md:text-7xl"
+          className="cond mt-10 text-[3.6rem] md:text-[4.6rem] xl:text-[5.4rem]"
         >
-          Encuentra trabajo <span className="text-primary">sin perder</span> ninguna oferta.
+          Encuentra trabajo <span style={{ color: "var(--ink-accent)" }}>sin perder</span> ninguna oferta.
         </motion.h1>
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
-          className="mt-5 max-w-md text-lg text-text-2"
+          className="mt-6 max-w-md text-lg text-white/65"
         >
           Apunta tus candidaturas en segundos, recibe avisos para hacer seguimiento y descubre qué portal te funciona.
         </motion.p>
 
-        <div className="relative mt-8 hidden h-56 md:block" aria-hidden>
+        <div className="relative mt-10 hidden h-52 md:block" aria-hidden>
           {PREVIEW.map((p, i) => (
             <motion.div
               key={p.company}
@@ -82,13 +82,13 @@ export default function LoginPage() {
                 rotate: { delay: 0.3 + i * 0.12, type: "spring" },
                 y: { delay: 1 + i * 0.4, duration: 4, repeat: Infinity, ease: "easeInOut" },
               }}
-              className="card absolute flex w-72 items-center gap-3 p-4 shadow-[var(--shadow-lg)]"
+              className="absolute flex w-76 items-center gap-3 rounded-2xl bg-white p-4 text-black shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6)]"
               style={{ left: `${i * 16}%`, top: `${i * 22}%`, zIndex: 3 - i }}
             >
-              <CompanyAvatar name={p.company} size={44} />
+              <CompanyAvatar name={p.company} size={44} status={p.status} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-text-2">{p.company}</p>
-                <p className="font-display truncate font-bold">{p.position}</p>
+                <p className="text-sm font-semibold text-neutral-500">{p.company}</p>
+                <p className="truncate font-bold">{p.position}</p>
               </div>
               <StatusPill status={p.status} />
             </motion.div>
@@ -101,8 +101,9 @@ export default function LoginPage() {
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ delay: 0.1, type: "spring", stiffness: 220, damping: 24 }}
-        className="card p-6 shadow-[var(--shadow-lg)] md:p-9"
+        className="mx-auto flex w-full max-w-md flex-col justify-center px-5 py-10 md:px-0"
       >
+        <h2 className="cond mb-6 text-5xl">Entra</h2>
         <motion.button
           type="button"
           whileTap={{ scale: 0.97 }}
@@ -112,7 +113,7 @@ export default function LoginPage() {
           className="btn btn-primary w-full text-lg"
           style={{ minHeight: "3.75rem" }}
         >
-          {busy === "demo" ? "Abriendo…" : "👀  Ver la demo sin registrarme"}
+          {busy === "demo" ? "Abriendo…" : "Ver la demo sin registrarme"}
         </motion.button>
         <p className="mt-2 text-center text-sm text-muted">Entra con datos de ejemplo en un clic.</p>
 

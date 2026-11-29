@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f6f3ee",
-    theme_color: "#f6f3ee",
+    background_color: "#ffffff",
+    theme_color: "#0c0c0d",
     categories: ["productivity", "business"],
     // Postula aparece en el menú "Compartir" del móvil (Android, con la app instalada)
     share_target: {

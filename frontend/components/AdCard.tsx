@@ -2,47 +2,58 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
+import { MODALITY_LABEL, salary } from "@/lib/format";
 import type { ApplicationSummary } from "@/lib/types";
-import { CompanyAvatar, StatusPill } from "./ui";
+import { CompanyAvatar, Steps } from "./ui";
 
 const MotionLink = motion.create(Link);
 
-/** Fila sencilla: quién, qué puesto y en qué estado. El resto se ve al abrirla. */
+function daysSince(iso: string | null | undefined): number | null {
+  if (!iso) return null;
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return Math.max(0, Math.round((today - new Date(y, m - 1, d).getTime()) / 86_400_000));
+}
+
+/** Fila de la lista: quién, qué puesto, en qué fase va y cuánto lleva parada. */
 export function AdCard({ a, index = 0 }: { a: ApplicationSummary; index?: number }) {
+  const days = a.needsFollowUp ? daysSince(a.appliedAt ?? a.updatedAt) : daysSince(a.updatedAt);
+  const meta = [a.company, a.location, a.modality && MODALITY_LABEL[a.modality], salary(a.salaryMin, a.salaryMax)]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <MotionLink
       href={`/c/${a.id}`}
       layout
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ type: "spring", stiffness: 320, damping: 28, delay: Math.min(index, 8) * 0.035 }}
-      whileHover={{ y: -3, boxShadow: "var(--shadow-lg)" }}
-      whileTap={{ scale: 0.98 }}
-      className="card flex items-center gap-4 p-4"
+      exit={{ opacity: 0, x: -12 }}
+      transition={{ type: "spring", stiffness: 320, damping: 30, delay: Math.min(index, 10) * 0.03 }}
+      className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-line px-2 py-4 transition-colors hover:bg-surface-2/60 md:grid-cols-[auto_1.3fr_1fr_8rem] md:gap-6 md:rounded-xl md:px-3"
     >
-      <span className="relative">
-        <CompanyAvatar name={a.company} />
-        {a.needsFollowUp && (
-          <motion.span
-            className="absolute -top-1 -right-1 size-4 rounded-full bg-primary ring-[3px] ring-surface"
-            animate={{ scale: [1, 1.25, 1] }}
-            transition={{ duration: 1.4, repeat: Infinity }}
-            aria-label="Toca escribirles"
-          />
-        )}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-display line-clamp-2 text-lg leading-tight font-bold">{a.position}</p>
-        <p className="truncate text-text-2">{a.company}</p>
-        {/* en móvil el estado va debajo para que el puesto quepa entero */}
-        <div className="mt-2 sm:hidden">
-          <StatusPill status={a.status} />
+      <CompanyAvatar name={a.company} status={a.status} size={46} />
+      <div className="min-w-0">
+        <p className="line-clamp-2 text-[1.05rem] leading-tight font-bold">{a.position}</p>
+        <p className="mt-0.5 truncate text-[0.92rem] text-text-2">{meta}</p>
+        <div className="mt-2.5 md:hidden">
+          <Steps status={a.status} />
         </div>
       </div>
-      <div className="hidden shrink-0 sm:block">
-        <StatusPill status={a.status} />
+      <div className="hidden md:block">
+        <Steps status={a.status} />
       </div>
+      {days !== null ? (
+        <div className={`text-right ${a.needsFollowUp ? "text-primary" : ""}`}>
+          <p className="font-bold whitespace-nowrap tabular">{days === 1 ? "1 día" : `${days} días`}</p>
+          <p className={`hidden text-xs sm:block ${a.needsFollowUp ? "font-semibold" : "text-muted"}`}>
+            {a.needsFollowUp ? "sin respuesta" : "desde el último paso"}
+          </p>
+        </div>
+      ) : (
+        <span />
+      )}
     </MotionLink>
   );
 }

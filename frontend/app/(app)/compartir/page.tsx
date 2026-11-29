@@ -73,19 +73,18 @@ export default function SharePage() {
 
   return (
     <div className="mx-auto max-w-md pt-8">
-      <h1 className="font-display text-3xl font-extrabold">Guardar oferta</h1>
+      <h1 className="cond text-5xl">Guardar oferta</h1>
       <div className="mt-5">
         {state.kind === "loading" && (
           <div className="card grid place-items-center p-10 text-center">
             <motion.div className="text-5xl" animate={{ rotate: [0, 15, -15, 0] }} transition={{ repeat: Infinity, duration: 1 }}>
-              🔎
             </motion.div>
             <p className="mt-3 font-bold">Leyendo la oferta…</p>
           </div>
         )}
         {state.kind === "ready" && <QuickCapture draft={state.draft} onEdit={() => edit(state.draft)} />}
         {state.kind === "error" && (
-          <Empty emoji="😕" title="No se ha podido leer">
+          <Empty title="No se ha podido leer">
             <p>{state.message}</p>
             <button onClick={() => router.push("/nueva")} className="btn btn-primary mt-5">
               Añadirla a mano

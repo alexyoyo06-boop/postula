@@ -8,21 +8,10 @@ import useSWR, { mutate as globalMutate } from "swr";
 import { ApplicationForm } from "@/components/ApplicationForm";
 import { Confetti } from "@/components/Confetti";
 import { IconBack, IconCalendar, IconLink } from "@/components/icons";
-import { CompanyAvatar, Empty, ErrorNote, SectionTitle, SourceTag, StatusPill } from "@/components/ui";
+import { CompanyAvatar, Empty, ErrorNote, SectionTitle, SourceTag, Steps } from "@/components/ui";
 import { ApiError, del, fetcher, post, put } from "@/lib/api";
 import { MODALITY_LABEL, STATUS_ACTION, STATUS_LABEL, salary, shortDate } from "@/lib/format";
 import type { ApplicationDetail, ApplicationInput, Status } from "@/lib/types";
-
-const EMOJI: Record<Status, string> = {
-  SAVED: "🔖",
-  APPLIED: "📨",
-  INTERVIEW: "🗣️",
-  TECHNICAL_TEST: "💻",
-  OFFER: "🎉",
-  ACCEPTED: "🥳",
-  REJECTED: "🙅",
-  WITHDRAWN: "👋",
-};
 
 /** Enlace "Añadir a Google Calendar" para el día del aviso (evento de día completo). */
 function googleCalendarUrl(a: ApplicationDetail): string | null {
@@ -50,10 +39,10 @@ export default function DetailPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [burst, setBurst] = useState(0);
 
-  if (isLoading) return <div className="card mt-10 h-80 animate-pulse" />;
+  if (isLoading) return <div className="band mx-[calc(50%-50vw)] h-72 animate-pulse" />;
   if (error || !a)
     return (
-      <Empty emoji="🤷" title="No encontramos esta candidatura">
+      <Empty title="No encontramos esta candidatura">
         <p>Puede que se haya borrado.</p>
         <Link href="/" className="btn btn-soft mt-5">
           Volver al inicio
@@ -95,57 +84,66 @@ export default function DetailPage() {
 
   const cal = googleCalendarUrl(a);
   const facts: [string, React.ReactNode][] = [
-    ["📍 Ciudad", a.location ?? "—"],
-    ["🏠 Modalidad", a.modality ? MODALITY_LABEL[a.modality] : "—"],
-    ["💶 Sueldo", salary(a.salaryMin, a.salaryMax) ?? "—"],
-    ["📨 Enviada", shortDate(a.appliedAt)],
-    ["🔔 Aviso", a.followUpAt ? shortDate(a.followUpAt) : "—"],
-    ["🌐 Portal", <SourceTag key="s" name={a.source} />],
+    ["Ciudad", a.location ?? "—"],
+    ["Modalidad", a.modality ? MODALITY_LABEL[a.modality] : "—"],
+    ["Sueldo", salary(a.salaryMin, a.salaryMax) ?? "—"],
+    ["Enviada", shortDate(a.appliedAt)],
+    ["Aviso", a.followUpAt ? shortDate(a.followUpAt) : "—"],
+    ["Portal", <SourceTag key="s" name={a.source} />],
   ];
 
   return (
-    <article className="mx-auto max-w-3xl">
+    <article>
       <Confetti burst={burst} />
 
-      <div className="pt-6">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 font-bold shadow-[var(--shadow-sm)]">
-          <IconBack width={18} height={18} strokeWidth={2.2} /> Volver
-        </Link>
-      </div>
-
-      {/* ---------- cabecera ---------- */}
+      {/* ---------- banda negra: empresa, puesto y fase ---------- */}
       <motion.header
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="card mt-5 p-6 md:p-8"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="band mx-[calc(50%-50vw)] px-4 pt-6 pb-10 md:px-6 md:pt-8 md:pb-12"
       >
-        <div className="flex items-center gap-4">
-          <CompanyAvatar name={a.company} size={64} />
-          <div className="min-w-0">
-            <p className="text-lg font-semibold text-text-2">{a.company}</p>
-            <h1 className="font-display text-[1.9rem] leading-[1.1] font-extrabold md:text-4xl">{a.position}</h1>
+        <div className="mx-auto max-w-4xl">
+          <Link href="/" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-bold">
+            <IconBack width={16} height={16} strokeWidth={2.4} /> Volver
+          </Link>
+          <div className="mt-7 flex items-center gap-4">
+            <CompanyAvatar name={a.company} size={52} status={a.status} />
+            <div className="min-w-0">
+              <p className="eyebrow text-white/60">{a.company}</p>
+              {a.needsFollowUp && (
+                <span
+                  className="mt-1.5 inline-block rounded-full px-3 py-1 text-xs font-bold"
+                  style={{ background: "var(--ink-accent)", color: "#000" }}
+                >
+                  Toca escribirles
+                </span>
+              )}
+            </div>
+          </div>
+          <motion.h1
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 220, damping: 24 }}
+            className="cond mt-4 text-[2.8rem] md:text-[4.5rem]"
+          >
+            {a.position}
+          </motion.h1>
+          <div className="mt-7 max-w-md">
+            <AnimatePresence mode="wait">
+              <motion.div key={a.status} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <Steps status={a.status} onDark />
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <AnimatePresence mode="popLayout">
-            <motion.span
-              key={a.status}
-              initial={{ scale: 0.4, opacity: 0, rotate: -10 }}
-              animate={{ scale: 1, opacity: 1, rotate: 0 }}
-              exit={{ scale: 0.4, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 500, damping: 18 }}
-            >
-              <StatusPill status={a.status} big />
-            </motion.span>
-          </AnimatePresence>
-          {a.needsFollowUp && <span className="pill bg-primary text-primary-ink">🔔 Toca escribirles</span>}
-        </div>
+      </motion.header>
 
-        <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="mx-auto max-w-4xl">
+        <dl className="mt-4 grid grid-cols-2 gap-x-6 md:grid-cols-3">
           {facts.map(([k, v]) => (
-            <div key={k} className="rounded-2xl bg-surface-2 px-4 py-3">
-              <dt className="text-sm font-semibold text-muted">{k}</dt>
-              <dd className="mt-0.5 font-bold">{v}</dd>
+            <div key={k} className="border-b border-line px-1 py-4">
+              <dt className="eyebrow text-muted">{k}</dt>
+              <dd className="mt-1 text-lg font-bold">{v}</dd>
             </div>
           ))}
         </dl>
@@ -162,13 +160,12 @@ export default function DetailPage() {
             </a>
           )}
           <button onClick={() => setEditing((e) => !e)} className="btn btn-soft btn-sm">
-            ✏️ {editing ? "Cancelar" : "Editar"}
+            {editing ? "Cancelar" : "Editar"}
           </button>
         </div>
-      </motion.header>
 
       {editing ? (
-        <section className="card mt-5 p-6 md:p-8">
+        <section className="mt-6 rounded-2xl border border-line p-6 md:p-8">
           <ApplicationForm initial={a} submitLabel="Guardar cambios" onSubmit={save} />
         </section>
       ) : (
@@ -189,10 +186,10 @@ export default function DetailPage() {
                     whileTap={{ scale: 0.96 }}
                     onClick={() => move(s)}
                     disabled={moving !== null}
-                    className="flex min-h-16 items-center gap-3 rounded-[1.4rem] px-5 text-left text-[1.02rem] font-bold disabled:opacity-60"
-                    style={{ background: "var(--cb)", color: "var(--c)" }}
+                    className="flex min-h-16 items-center gap-4 rounded-2xl border-2 px-5 text-left text-[1.02rem] font-bold transition-colors hover:bg-[var(--cb)] disabled:opacity-60"
+                    style={{ borderColor: "var(--c)", color: "var(--c)" }}
                   >
-                    <span className="text-2xl">{EMOJI[s]}</span>
+                    <span className="size-3 shrink-0 rounded-full" style={{ background: "var(--c)" }} />
                     {moving === s ? "Guardando…" : s === a.status ? "Otra ronda de entrevista" : STATUS_ACTION[s]}
                   </motion.button>
                 ))}
@@ -207,8 +204,8 @@ export default function DetailPage() {
               {actionError && <ErrorNote>{actionError}</ErrorNote>}
             </section>
           ) : (
-            <p className="mt-8 rounded-[1.4rem] bg-surface-2 px-5 py-4 font-semibold text-text-2">
-              {EMOJI[a.status]} Candidatura cerrada. Se queda guardada para tus estadísticas.
+            <p className="mt-8 rounded-2xl bg-surface-2 px-5 py-4 font-semibold text-text-2">
+              Candidatura cerrada. Se queda guardada para tus estadísticas.
             </p>
           )}
 
@@ -216,14 +213,14 @@ export default function DetailPage() {
           {a.notes && (
             <section>
               <SectionTitle>Notas</SectionTitle>
-              <p className="card p-5 leading-relaxed whitespace-pre-line text-text-2">{a.notes}</p>
+              <p className="rounded-2xl border border-line p-5 leading-relaxed whitespace-pre-line text-text-2">{a.notes}</p>
             </section>
           )}
 
           {/* ---------- historial ---------- */}
           <section>
             <SectionTitle count={a.history.length}>Historial</SectionTitle>
-            <ol className="card p-5">
+            <ol className="pl-1">
               {[...a.history].reverse().map((h, i) => (
                 <motion.li
                   key={`${h.at}-${i}`}
@@ -232,16 +229,12 @@ export default function DetailPage() {
                   transition={{ delay: i * 0.05 }}
                   className="relative flex gap-4 pb-5 last:pb-0"
                 >
-                  {i < a.history.length - 1 && <span className="absolute top-11 bottom-0 left-[1.2rem] w-0.5 bg-line" />}
-                  <span
-                    data-s={h.to}
-                    className="z-10 grid size-10 shrink-0 place-items-center rounded-full text-lg"
-                    style={{ background: "var(--cb)" }}
-                  >
-                    {EMOJI[h.to]}
-                  </span>
-                  <div className="pt-1">
-                    <p className="font-bold">{STATUS_LABEL[h.to]}</p>
+                  {i < a.history.length - 1 && <span className="absolute top-6 bottom-0 left-[0.4rem] w-0.5 bg-line" />}
+                  <span data-s={h.to} className="z-10 mt-1.5 size-3.5 shrink-0 rounded-full" style={{ background: "var(--c)" }} />
+                  <div>
+                    <p className="eyebrow" data-s={h.to} style={{ color: "var(--c)" }}>
+                      {STATUS_LABEL[h.to]}
+                    </p>
                     <p className="text-sm text-muted">{shortDate(h.at.slice(0, 10))}</p>
                     {h.note && <p className="mt-1 text-text-2">{h.note}</p>}
                   </div>
@@ -252,11 +245,12 @@ export default function DetailPage() {
 
           <div className="mt-10 flex justify-center">
             <button onClick={remove} className="btn btn-sm font-bold text-[var(--st-rejected)]">
-              🗑️ Borrar candidatura
+              Borrar candidatura
             </button>
           </div>
         </>
       )}
+      </div>
     </article>
   );
 }
