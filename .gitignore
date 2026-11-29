@@ -6,3 +6,8 @@
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Archivos de asistentes de IA (configuración local)
+AGENTS.md
+CLAUDE.md
+.claude/
