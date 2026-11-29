@@ -1,0 +1,47 @@
+# Arranca todo con:  docker compose up --build
+# Solo la base de datos (para desarrollar):  docker compose up db
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: postula
+      POSTGRES_USER: postula
+      POSTGRES_PASSWORD: postula
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postula"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/postula
+      DATABASE_USER: postula
+      DATABASE_PASSWORD: postula
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-por-uno-largo-y-aleatorio-0123456789}
+      SPRING_PROFILES_ACTIVE: demo
+      ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
+      ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      INFOJOBS_CLIENT_ID: ${INFOJOBS_CLIENT_ID:-}
+      INFOJOBS_CLIENT_SECRET: ${INFOJOBS_CLIENT_SECRET:-}
+    ports:
+      - "8080:8080"
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:8080
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

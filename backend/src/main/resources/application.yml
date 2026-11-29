@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: postula
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/postula}
+    username: ${DATABASE_USER:postula}
+    password: ${DATABASE_PASSWORD:postula}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: 2MB
+
+postula:
+  jwt:
+    # En producción se pasa por variable de entorno. Mínimo 32 caracteres.
+    secret: ${JWT_SECRET:dev-only-secret-cambia-esto-en-produccion-123456}
+    ttl: 7d
+  follow-up:
+    default-days: 7
+  integrations:
+    adzuna:
+      app-id: ${ADZUNA_APP_ID:}
+      app-key: ${ADZUNA_APP_KEY:}
+    infojobs:
+      client-id: ${INFOJOBS_CLIENT_ID:}
+      client-secret: ${INFOJOBS_CLIENT_SECRET:}
+      # Debe coincidir con la "Callback URL" registrada en developer.infojobs.net
+      redirect-uri: ${INFOJOBS_REDIRECT_URI:http://localhost:3000/conectar/infojobs}
+
+springdoc:
+  swagger-ui:
+    path: /docs
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
